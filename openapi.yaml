@@ -1,0 +1,167 @@
+---
+openapi: 3.1.0
+info:
+  title: Costa Code API
+  version: 0.0.1-rc.1
+paths:
+  "/auth/token":
+    get:
+      summary: Validate API token
+      tags:
+      - Service
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: ok
+        '401':
+          description: unauthorized
+  "/chat/completions":
+    post:
+      summary: Create chat completion
+      tags:
+      - Chat Completions
+      description: |
+        Send a chat completion request to a selected model.
+        The request must contain a "messages" array.
+      security:
+      - bearerAuth: []
+      parameters: []
+      responses:
+        '200':
+          description: service is up
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                model:
+                  type: string
+                prompt:
+                  type: string
+                messages:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      role:
+                        type: string
+                        enum:
+                        - system
+                        - user
+                        - assistant
+                        - tool
+                      content:
+                        type: string
+                    required:
+                    - role
+                    - content
+              required:
+              - model
+              - messages
+              - prompt
+  "/health":
+    get:
+      summary: Check API Status
+      tags:
+      - Service
+      - Health
+      security: []
+      x-mint:
+        content: You can also use the [status dashboard](https://status.costa.security).
+      responses:
+        '200':
+          description: service is up
+  "/models":
+    get:
+      summary: List available models
+      tags:
+      - Service
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ModelList"
+        '401':
+          description: unauthorized
+servers:
+- url: https://{defaultHost}
+  variables:
+    defaultHost:
+      default: ai.costa.app/api/v0
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: APIKey
+  schemas:
+    Model:
+      title: Model
+      description: "A single **inference model** available in Costa.  \nUse the `id`
+        in requests (e.g., `claude-3-5-sonnet`).\n"
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique model identifier.
+          example: claude-3-5-sonnet
+        object:
+          type: string
+          description: Object type. Always `model`.
+          enum:
+          - model
+          example: model
+        created:
+          type: integer
+          format: unixTime
+          description: Creation time (seconds since epoch).
+          example: 1686935002
+        owned_by:
+          type: string
+          description: Owning org or vendor.
+          example: Celestial Farming Corp
+      required:
+      - id
+      - object
+      - created
+      - owned_by
+      example:
+        id: claude-3-5-sonnet
+        object: model
+        created: 1686935002
+        owned_by: Celestial Farming Corp
+    ModelList:
+      title: Model List
+      description: "A **paginated-style list** wrapper that mirrors OpenAI's style.
+        \ \nThe top-level `object` is a fixed string of `\"list\"`, and `data` contains
+        **Model** items.\n"
+      type: object
+      properties:
+        object:
+          type: string
+          description: Fixed discriminator for list payloads.
+          enum:
+          - list
+          example: list
+        data:
+          type: array
+          description: The returned models.
+          minItems: 0
+          items:
+            "$ref": "#/components/schemas/Model"
+      required:
+      - object
+      - data
+      example:
+        object: list
+        data:
+        - id: claude-3-5-sonnet
+          object: model
+          created: 1686935002
+          owned_by: Celestial Farming Corp
