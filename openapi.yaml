@@ -93,7 +93,7 @@ servers:
 - url: https://{defaultHost}
   variables:
     defaultHost:
-      default: ai.costa.app/api/v0
+      default: ai.costa.app/api/v1
 components:
   securitySchemes:
     bearerAuth:
